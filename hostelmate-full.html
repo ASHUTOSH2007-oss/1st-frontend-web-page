@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HostelMate — Complete Hostel Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0c0f; --bg2:#111318; --bg3:#181b22; --bg4:#1e2129;
+  --border:rgba(255,255,255,0.07); --border2:rgba(255,255,255,0.13);
+  --text:#eeecea; --muted:#7a7875; --muted2:#5a5855;
+  --accent:#f0c060; --accent-dim:rgba(240,192,96,0.12);
+  --green:#5bc8a0; --green-dim:rgba(91,200,160,0.12);
+  --red:#e87060; --red-dim:rgba(232,112,96,0.12);
+  --blue:#70a8f0; --blue-dim:rgba(112,168,240,0.12);
+  --purple:#a07cf0; --purple-dim:rgba(160,124,240,0.12);
+  --font-h:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --r:12px; --r-sm:8px; --r-lg:18px;
+  --shadow:0 4px 24px rgba(0,0,0,0.4);
+}
+.light-mode {
+  --bg:#f4f2ee; --bg2:#ffffff; --bg3:#eeebe6; --bg4:#e5e2dc;
+  --border:rgba(0,0,0,0.08); --border2:rgba(0,0,0,0.14);
+  --text:#1a1814; --muted:#7a7470; --muted2:#aaa8a4;
+  --accent:#c8880a; --accent-dim:rgba(200,136,10,0.1);
+  --green:#1a7a58; --green-dim:rgba(26,122,88,0.1);
+  --red:#c0402a; --red-dim:rgba(192,64,42,0.1);
+  --blue:#2a6acf; --blue-dim:rgba(42,106,207,0.1);
+  --purple:#6044c8; --purple-dim:rgba(96,68,200,0.1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font-b);font-size:14px;line-height:1.6;overflow-x:hidden;transition:background .3s,color .3s}
+button,input,select,textarea{font-family:var(--font-b);font-size:14px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:99px}
+
+/* SHELL */
+.shell{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:220px;flex-shrink:0;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;transition:width .3s,transform .3s}
+.sidebar.collapsed{width:60px}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:20px 16px;border-bottom:1px solid var(--border)}
+.logo-mark{width:32px;height:32px;border-radius:8px;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:14px;font-weight:800;color:#0b0c0f;flex-shrink:0}
+.logo-text{font-family:var(--font-h);font-size:16px;font-weight:800;color:var(--accent);white-space:nowrap;overflow:hidden;transition:opacity .2s}
+.sidebar.collapsed .logo-text{opacity:0;width:0}
+.sidebar-nav{flex:1;padding:12px 8px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:var(--r-sm);cursor:pointer;transition:all .15s;color:var(--muted);font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:var(--accent-dim);color:var(--accent)}
+.nav-icon{width:18px;height:18px;flex-shrink:0;font-size:16px;text-align:center;line-height:1}
+.nav-label{overflow:hidden;transition:opacity .2s,width .2s}
+.sidebar.collapsed .nav-label{opacity:0;width:0}
+.nav-badge{background:var(--red);color:#fff;border-radius:99px;font-size:10px;font-weight:700;padding:1px 6px;margin-left:auto;flex-shrink:0}
+.sidebar.collapsed .nav-badge{display:none}
+.sidebar-footer{padding:12px 8px;border-top:1px solid var(--border)}
+.sidebar-role{padding:8px 10px;border-radius:var(--r-sm);background:var(--bg3);display:flex;align-items:center;gap:8px;font-size:12px}
+.sidebar.collapsed .sidebar-role span:last-child{display:none}
+.role-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;gap:12px;padding:0 20px;height:56px;border-bottom:1px solid var(--border);background:var(--bg2);flex-shrink:0}
+.topbar-hamburger{background:none;border:none;color:var(--muted);cursor:pointer;font-size:18px;padding:6px;border-radius:var(--r-sm)}
+.topbar-hamburger:hover{background:var(--bg3);color:var(--text)}
+.topbar-title{font-family:var(--font-h);font-size:16px;font-weight:700;flex:1}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.topbar-btn{background:none;border:1px solid var(--border);border-radius:99px;padding:6px 14px;color:var(--muted);cursor:pointer;font-size:12px;transition:all .15s;display:flex;align-items:center;gap:5px}
+.topbar-btn:hover{border-color:var(--border2);color:var(--text);background:var(--bg3)}
+.topbar-btn.danger{border-color:rgba(232,112,96,.4);color:var(--red);background:var(--red-dim)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#0b0c0f;cursor:pointer;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:24px}
+
+/* PAGES */
+.page{display:none;animation:fadeIn .25s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.card-sm{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px}
+.card-title{font-family:var(--font-h);font-size:14px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.card-sub{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* GRID */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+
+/* STAT CARDS */
+.stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;position:relative;overflow:hidden;transition:transform .2s,border-color .2s}
+.stat:hover{transform:translateY(-2px);border-color:var(--border2)}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.stat-value{font-family:var(--font-h);font-size:28px;font-weight:700;line-height:1}
+.stat-change{font-size:11px;margin-top:5px}
+.stat-change.up{color:var(--green)}
+.stat-change.down{color:var(--red)}
+.stat-icon{position:absolute;right:16px;top:16px;font-size:24px;opacity:.3}
+
+/* PILLS & BADGES */
+.pill{display:inline-flex;align-items:center;padding:2px 10px;border-radius:99px;font-size:11px;font-weight:500}
+.pill-yellow{background:var(--accent-dim);color:var(--accent)}
+.pill-green{background:var(--green-dim);color:var(--green)}
+.pill-red{background:var(--red-dim);color:var(--red)}
+.pill-blue{background:var(--blue-dim);color:var(--blue)}
+.pill-purple{background:var(--purple-dim);color:var(--purple)}
+.pill-gray{background:var(--bg3);color:var(--muted)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:99px;font-size:13px;font-weight:500;cursor:pointer;border:none;transition:all .2s}
+.btn-primary{background:var(--accent);color:#0b0c0f}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--bg4);border-color:var(--border2)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(232,112,96,.3)}
+.btn-danger:hover{background:var(--red);color:#fff}
+.btn-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(91,200,160,.3)}
+.btn-green:hover{background:var(--green);color:#0b0c0f}
+.btn-sm{padding:5px 12px;font-size:12px}
+.btn-icon{width:32px;height:32px;padding:0;justify-content:center;border-radius:var(--r-sm);background:var(--bg3);color:var(--muted);border:1px solid var(--border)}
+.btn-icon:hover{color:var(--text);border-color:var(--border2)}
+
+/* FORM */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-bottom:5px;text-transform:uppercase;letter-spacing:.05em}
+.form-input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);padding:9px 12px;outline:none;transition:border-color .2s}
+.form-input:focus{border-color:rgba(240,192,96,.5)}
+.form-input::placeholder{color:var(--muted2)}
+select.form-input option{background:var(--bg3)}
+textarea.form-input{resize:vertical;min-height:80px}
+
+/* TABLE */
+.table{width:100%;border-collapse:collapse}
+.table th{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:10px 12px;text-align:left;border-bottom:1px solid var(--border)}
+.table td{padding:11px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:var(--bg3)}
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+
+/* PROGRESS */
+.progress-bar{background:var(--bg3);border-radius:99px;height:6px;overflow:hidden}
+.progress-fill{height:100%;border-radius:99px;transition:width .6s ease}
+
+/* DIGITAL ID */
+.id-card{background:linear-gradient(135deg,var(--bg3) 0%,var(--bg4) 100%);border:1px solid var(--border2);border-radius:var(--r-lg);padding:24px;position:relative;overflow:hidden;max-width:340px}
+.id-card::before{content:'';position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:var(--accent-dim);pointer-events:none}
+.id-card::after{content:'';position:absolute;bottom:-30px;left:-30px;width:100px;height:100px;border-radius:50%;background:var(--blue-dim);pointer-events:none}
+.id-header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.id-avatar{width:56px;height:56px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--font-h);font-size:20px;font-weight:700;color:#0b0c0f;flex-shrink:0}
+.id-name{font-family:var(--font-h);font-size:16px;font-weight:700}
+.id-role{font-size:11px;color:var(--muted)}
+.id-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.id-field-label{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.id-field-val{font-size:13px;font-weight:500;margin-top:2px}
+.id-qr{width:60px;height:60px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:28px;margin-left:auto}
+.id-footer{display:flex;align-items:center;justify-content:space-between;padding-top:14px;border-top:1px solid var(--border)}
+
+/* MESS */
+.mess-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.meal-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px}
+.meal-name{font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.meal-items{font-size:12px;line-height:1.7;color:var(--text)}
+.meal-time{font-size:11px;color:var(--accent);margin-top:5px;font-weight:500}
+.day-tabs{display:flex;gap:4px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px}
+.day-tab{flex-shrink:0;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:none;color:var(--muted);transition:all .15s}
+.day-tab:hover{color:var(--text);border-color:var(--border2)}
+.day-tab.active{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+/* CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:400px}
+.chat-messages{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:var(--bg3);border-radius:var(--r-sm);margin-bottom:10px}
+.msg{max-width:75%;padding:9px 13px;border-radius:12px;font-size:13px;line-height:1.5}
+.msg-in{background:var(--bg4);color:var(--text);align-self:flex-start;border-bottom-left-radius:4px}
+.msg-out{background:var(--accent-dim);border:1px solid rgba(240,192,96,.25);color:var(--text);align-self:flex-end;border-bottom-right-radius:4px}
+.msg-time{font-size:10px;color:var(--muted);margin-top:3px}
+.chat-input-row{display:flex;gap:8px}
+.chat-input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:99px;color:var(--text);padding:9px 16px;outline:none}
+.chat-input:focus{border-color:rgba(240,192,96,.4)}
+.chat-send{background:var(--accent);color:#0b0c0f;border:none;border-radius:99px;padding:9px 18px;cursor:pointer;font-weight:500;font-size:13px;white-space:nowrap}
+
+/* NOTIFICATIONS */
+.notif-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.notif-item:last-child{border-bottom:none}
+.notif-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:6px}
+.notif-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.notif-body{font-size:12px;color:var(--muted);line-height:1.5}
+.notif-time{font-size:11px;color:var(--muted2);margin-top:3px}
+
+/* COMPLAINT */
+.complaint-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);padding:14px;margin-bottom:10px;transition:border-color .15s}
+.complaint-card:hover{border-color:var(--border2)}
+.complaint-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.complaint-title{font-size:13px;font-weight:500}
+.complaint-body{font-size:12px;color:var(--muted);margin-bottom:10px;line-height:1.5}
+.complaint-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* LOST FOUND */
+.lf-card{display:flex;gap:12px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r-sm);padding:12px;margin-bottom:10px;transition:border-color .15s}
+.lf-card:hover{border-color:var(--border2)}
+.lf-img{width:50px;height:50px;border-radius:var(--r-sm);background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+
+/* TIMELINE */
+.timeline{display:flex;flex-direction:column;gap:0;position:relative;padding-left:24px}
+.timeline::before{content:'';position:absolute;left:7px;top:6px;bottom:6px;width:1px;background:var(--border)}
+.tl-item{position:relative;padding-bottom:18px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-20px;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--bg2);z-index:1}
+.tl-title{font-size:13px;font-weight:500;margin-bottom:3px}
+.tl-body{font-size:12px;color:var(--muted);line-height:1.5}
+.tl-time{font-size:11px;color:var(--muted2);margin-top:3px}
+
+/* SECTION HEADER */
+.sec-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.sec-title{font-family:var(--font-h);font-size:18px;font-weight:700}
+.sec-sub{font-size:13px;color:var(--muted);margin-top:2px}
+
+/* UPVOTE */
+.upvote-btn{display:flex;align-items:center;gap:5px;background:none;border:1px solid var(--border);border-radius:99px;padding:4px 10px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s}
+.upvote-btn:hover{border-color:var(--accent);color:var(--accent)}
+.upvote-btn.voted{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+
+/* EMERGENCY */
+.emergency-btn{width:100%;padding:16px;background:var(--red-dim);border:2px solid var(--red);border-radius:var(--r);color:var(--red);font-family:var(--font-h);font-size:18px;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.emergency-btn:hover{background:var(--red);color:#fff}
+.emergency-btn:active{transform:scale(.97)}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-lg);padding:28px;width:100%;max-width:460px;transform:translateY(20px);transition:transform .2s}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal-title{font-family:var(--font-h);font-size:18px;font-weight:700;margin-bottom:20px}
+.modal-close{position:absolute;top:16px;right:16px;background:var(--bg3);border:none;color:var(--muted);border-radius:var(--r-sm);width:30px;height:30px;cursor:pointer;font-size:16px}
+.modal-close:hover{color:var(--text)}
+
+/* QR VISUAL */
+.qr-visual{width:80px;height:80px;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r-sm)}
+.qr-cell{border-radius:1px;background:var(--text)}
+.qr-cell.w{background:transparent}
+
+/* MINI CHART */
+.mini-chart{display:flex;align-items:flex-end;gap:4px;height:48px;margin-top:8px}
+.bar{flex:1;border-radius:3px 3px 0 0;background:var(--accent-dim);transition:height .4s ease;min-height:4px;position:relative;cursor:pointer}
+.bar:hover{background:var(--accent-dim);opacity:.8}
+.bar.active-bar{background:var(--accent)}
+
+/* SLOTS */
+.slot-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.slot{padding:5px 12px;border-radius:99px;font-size:12px;border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all .15s;background:none}
+.slot:hover:not(.taken){border-color:var(--green);color:var(--green)}
+.slot.taken{opacity:.3;cursor:not-allowed;text-decoration:line-through}
+.slot.mine{border-color:var(--accent);color:var(--accent);background:var(--accent-dim)}
+
+/* SWITCH */
+.switch{position:relative;width:40px;height:22px;flex-shrink:0}
+.switch input{opacity:0;width:0;height:0}
+.switch-track{position:absolute;cursor:pointer;inset:0;background:var(--bg4);border-radius:99px;border:1px solid var(--border2);transition:.2s}
+.switch-track::before{content:'';position:absolute;width:16px;height:16px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:.2s}
+.switch input:checked+.switch-track{background:var(--accent-dim);border-color:var(--accent)}
+.switch input:checked+.switch-track::before{transform:translateX(18px);background:var(--accent)}
+
+/* ANNOUNCEMENT */
+.announce{background:var(--accent-dim);border:1px solid rgba(240,192,96,.25);border-radius:var(--r);padding:14px 18px;margin-bottom:12px;display:flex;align-items:center;gap:12px;font-size:13px}
+.announce-icon{font-size:20px;flex-shrink:0}
+.announce strong{font-weight:600;color:var(--accent)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  .sidebar{position:fixed;left:0;top:0;bottom:0;z-index:100;transform:translateX(-100%);width:220px!important}
+  .sidebar.mobile-open{transform:translateX(0)}
+  .grid-3,.grid-4{grid-template-columns:1fr 1fr}
+  .grid-2{grid-template-columns:1fr}
+  .content{padding:16px}
+  .id-card{max-width:100%}
+}
+@media(max-width:480px){
+  .grid-3,.grid-4,.grid-2{grid-template-columns:1fr}
+  .topbar{padding:0 12px}
+}
+
+/* ANIMATIONS */
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+@keyframes slideIn{from{transform:translateX(-10px);opacity:0}to{transform:translateX(0);opacity:1}}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);display:inline-block;animation:pulse 2s infinite}
+
+/* LOGIN SCREEN */
+.login-screen{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px}
+.login-box{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r-lg);padding:36px;width:100%;max-width:400px}
+.login-logo{font-family:var(--font-h);font-size:28px;font-weight:800;color:var(--accent);margin-bottom:6px}
+.login-tagline{color:var(--muted);font-size:14px;margin-bottom:28px}
+.role-selector{display:flex;gap:6px;margin-bottom:20px;background:var(--bg3);border-radius:99px;padding:4px}
+.role-btn{flex:1;padding:7px;border-radius:99px;font-size:12px;font-weight:500;cursor:pointer;border:none;background:none;color:var(--muted);transition:all .2s}
+.role-btn.active{background:var(--bg2);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.otp-row{display:flex;gap:8px}
+.otp-input{flex:1;width:44px;text-align:center;font-size:20px;font-weight:700;letter-spacing:2px;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text);padding:10px 0;outline:none}
+.otp-input:focus{border-color:rgba(240,192,96,.5)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">HostelMate</div>
+    <div class="login-tagline">Your hostel, fully connected</div>
+    <div class="role-selector">
+      <button class="role-btn active" onclick="setRole('student',this)">Student</button>
+      <button class="role-btn" onclick="setRole('admin',this)">Admin</button>
+      <button class="role-btn" onclick="setRole('staff',this)">Staff</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email / Phone</label>
+      <input class="form-input" type="text" placeholder="Enter your email or phone" value="rahul.kumar@hostel.edu">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" type="password" placeholder="Enter password" value="••••••••">
+    </div>
+    <div style="margin-bottom:16px;display:flex;align-items:center;gap:8px">
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+      <span style="font-size:12px;color:var(--muted)">or login with OTP</span>
+      <div style="flex:1;height:1px;background:var(--border)"></div>
+    </div>
+    <div class="otp-row" style="margin-bottom:20px">
+      <input class="otp-input" maxlength="1" value="4">
+      <input class="otp-input" maxlength="1" value="2">
+      <input class="otp-input" maxlength="1" value="8">
+      <input class="otp-input" maxlength="1" value="1">
+      <input class="otp-input" maxlength="1" value="0">
+      <input class="otp-input" maxlength="1" value="7">
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="login()">Login to HostelMate</button>
+    <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:14px">Don't have an account? <a href="#" style="color:var(--accent)">Sign up</a></p>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="shell" id="appShell" style="display:none">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">H</div>
+      <span class="logo-text">HostelMate</span>
+    </div>
+    <div class="sidebar-nav" id="sidebarNav">
+      <!-- filled by JS -->
+    </div>
+    <div class="sidebar-footer">
+      <div class="sidebar-role">
+        <div class="role-dot"></div>
+        <span id="roleLabel" style="font-size:12px;color:var(--muted)">Student</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <button class="topbar-hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="topbarTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" onclick="toggleTheme()">🌙</button>
+        <button class="topbar-btn" onclick="showPage('notifications')" style="position:relative">
+          🔔 <span style="position:absolute;top:-3px;right:-3px;background:var(--red);color:#fff;border-radius:50%;width:16px;height:16px;font-size:9px;display:flex;align-items:center;justify-content:center">3</span>
+        </button>
+        <button class="topbar-btn danger" onclick="logout()">⚡ Emergency</button>
+        <div class="avatar" id="topAvatar" onclick="showPage('profile')">RK</div>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <!-- PAGES injected by JS -->
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-overlay" id="modal">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<script>
+// ─── STATE ───────────────────────────────────────────────
+let currentRole = 'student';
+let currentPage = 'dashboard';
+let darkMode = true;
+let sidebarCollapsed = false;
+
+const roles = {
+  student: {
+    label: 'Student',
+    avatar: 'RK',
+    name: 'Rahul Kumar',
+    nav: [
+      {id:'dashboard', icon:'🏠', label:'Dashboard'},
+      {id:'profile', icon:'👤', label:'My Profile'},
+      {id:'mess', icon:'🍽️', label:'Mess Menu'},
+      {id:'bookings', icon:'📅', label:'Bookings'},
+      {id:'complaints', icon:'🚨', label:'Complaints', badge:2},
+      {id:'notices', icon:'📢', label:'Notices'},
+      {id:'lostfound', icon:'🔍', label:'Lost & Found'},
+      {id:'payments', icon:'💳', label:'Payments'},
+      {id:'leave', icon:'✈️', label:'Leave Apply'},
+      {id:'visitors', icon:'👥', label:'Visitors'},
+      {id:'chat', icon:'💬', label:'Chat Warden'},
+      {id:'events', icon:'🎉', label:'Events'},
+      {id:'notifications', icon:'🔔', label:'Notifications'},
+    ]
+  },
+  admin: {
+    label: 'Warden / Admin',
+    avatar: 'AD',
+    name: 'Dr. Anita Das',
+    nav: [
+      {id:'dashboard', icon:'📊', label:'Dashboard'},
+      {id:'students', icon:'🎓', label:'Students'},
+      {id:'rooms', icon:'🏠', label:'Room Allocation'},
+      {id:'complaints', icon:'🚨', label:'Complaints', badge:5},
+      {id:'mess', icon:'🍽️', label:'Manage Mess'},
+      {id:'notices', icon:'📢', label:'Announcements'},
+      {id:'leave', icon:'✈️', label:'Leave Requests'},
+      {id:'visitors', icon:'👥', label:'Visitor Log'},
+      {id:'payments', icon:'💳', label:'Fee Management'},
+      {id:'reports', icon:'📈', label:'Reports'},
+      {id:'chat', icon:'💬', label:'Messages'},
+      {id:'notifications', icon:'🔔', label:'Notifications'},
+    ]
+  },
+  staff: {
+    label: 'Staff',
+    avatar: 'MV',
+    name: 'Mohan Verma',
+    nav: [
+      {id:'dashboard', icon:'🏠', label:'Dashboard'},
+      {id:'tasks', icon:'✅', label:'My Tasks', badge:3},
+      {id:'complaints', icon:'🚨', label:'Complaints'},
+      {id:'chat', icon:'💬', label:'Admin Chat'},
+      {id:'notifications', icon:'🔔', label:'Notifications'},
+    ]
+  }
+};
+
+// ─── AUTH ─────────────────────────────────────────────────
+function setRole(role, btn) {
+  currentRole = role;
+  document.querySelectorAll('.role-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function login() {
+  document.getElementById('loginScreen').style.opacity = '0';
+  document.getElementById('loginScreen').style.transition = 'opacity .4s';
+  setTimeout(() => {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('appShell').style.display = 'flex';
+    initApp();
+  }, 400);
+}
+function logout() {
+  if (confirm('Log out of HostelMate?')) {
+    document.getElementById('appShell').style.display = 'none';
+    document.getElementById('loginScreen').style.display = 'flex';
+    document.getElementById('loginScreen').style.opacity = '1';
+  }
+}
+
+// ─── INIT ─────────────────────────────────────────────────
+function initApp() {
+  const role = roles[currentRole];
+  document.getElementById('roleLabel').textContent = role.label;
+  document.getElementById('topAvatar').textContent = role.avatar;
+  buildSidebar(role.nav);
+  showPage('dashboard');
+}
+
+function buildSidebar(nav) {
+  const el = document.getElementById('sidebarNav');
+  el.innerHTML = nav.map(item => `
+    <button class="nav-item${item.id === currentPage ? ' active' : ''}" onclick="showPage('${item.id}')" data-page="${item.id}">
+      <span class="nav-icon">${item.icon}</span>
+      <span class="nav-label">${item.label}</span>
+      ${item.badge ? `<span class="nav-badge">${item.badge}</span>` : ''}
+    </button>
+  `).join('');
+}
+
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  if (window.innerWidth <= 768) {
+    sb.classList.toggle('mobile-open');
+  } else {
+    sb.classList.toggle('collapsed');
+    sidebarCollapsed = !sidebarCollapsed;
+  }
+}
+
+function toggleTheme() {
+  darkMode = !darkMode;
+  document.body.classList.toggle('light-mode', !darkMode);
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────
+function showPage(id) {
+  currentPage = id;
+  document.querySelectorAll('.nav-item').forEach(b => {
+    b.classList.toggle('active', b.dataset.page === id);
+  });
+  const titles = {
+    dashboard:'Dashboard', profile:'My Profile', mess:'Mess Menu',
+    bookings:'Bookings', complaints:'Complaints & Forum', notices:'Notices & Announcements',
+    lostfound:'Lost & Found Board', payments:'Payments & Fees', leave:'Leave Application',
+    visitors:'Visitor Management', chat:'Chat', events:'Events & Meetups',
+    notifications:'Notifications', students:'Student Management', rooms:'Room Allocation',
+    reports:'Reports', tasks:'My Tasks'
+  };
+  document.getElementById('topbarTitle').textContent = titles[id] || id;
+  const content = document.getElementById('content');
+  content.innerHTML = getPage(id);
+  initPageJS(id);
+  if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('mobile-open');
+}
+
+// ─── PAGES ────────────────────────────────────────────────
+function getPage(id) {
+  if (currentRole === 'admin') return getAdminPage(id);
+  if (currentRole === 'staff') return getStaffPage(id);
+  return getStudentPage(id);
+}
+
+// ═══ STUDENT PAGES ════════════════════════════════════════
+function getStudentPage(id) {
+  switch(id) {
+    case 'dashboard': return studentDashboard();
+    case 'profile': return studentProfile();
+    case 'mess': return messPage();
+    case 'bookings': return bookingsPage();
+    case 'complaints': return complaintsPage();
+    case 'notices': return noticesPage();
+    case 'lostfound': return lostFoundPage();
+    case 'payments': return paymentsPage();
+    case 'leave': return leavePage();
+    case 'visitors': return visitorsPage();
+    case 'chat': return chatPage();
+    case 'events': return eventsPage();
+    case 'notifications': return notificationsPage();
+    default: return `<div class="card"><p style="color:var(--muted)">Page coming soon.</p></div>`;
+  }
+}
+
+function studentDashboard() {
+  return `
+    <div class="announce">
+      <span class="announce-icon">📢</span>
+      <div><strong>Notice:</strong> Power cut today 3–5 PM in Block B & C. Generators cover common areas only.</div>
+    </div>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-label">Room</div><div class="stat-value" style="font-size:22px">B-204</div><div class="stat-change">Block B · Floor 2</div><div class="stat-icon">🏠</div></div>
+      <div class="stat"><div class="stat-label">Fees due</div><div class="stat-value" style="font-size:22px;color:var(--red)">₹4,500</div><div class="stat-change down">Due in 8 days</div><div class="stat-icon">💳</div></div>
+      <div class="stat"><div class="stat-label">Complaints</div><div class="stat-value" style="font-size:22px">2</div><div class="stat-change up">1 resolved</div><div class="stat-icon">🚨</div></div>
+      <div class="stat"><div class="stat-label">Leave status</div><div class="stat-value" style="font-size:22px;color:var(--accent)">Pending</div><div class="stat-change">Submitted 2d ago</div><div class="stat-icon">✈️</div></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">Today's mess <span class="pill pill-green"><span class="live-dot" style="margin-right:4px"></span>Open</span></div>
+        <div class="mess-grid" style="grid-template-columns:1fr 1fr">
+          <div class="meal-card"><div class="meal-name">Breakfast</div><div class="meal-items">Poha, Eggs<br>Bread & Butter</div><div class="meal-time">7:30–9:00 AM</div></div>
+          <div class="meal-card"><div class="meal-name">Lunch</div><div class="meal-items">Dal, Rice<br>Roti, Curd</div><div class="meal-time">12:30–2:00 PM</div></div>
+          <div class="meal-card"><div class="meal-name">Snacks</div><div class="meal-items">Samosa, Chai</div><div class="meal-time">5:00 PM</div></div>
+          <div class="meal-card"><div class="meal-name">Dinner</div><div class="meal-items">Paneer, Rice<br>Roti, Salad</div><div class="meal-time">7:30–9:00 PM</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Quick actions</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn btn-secondary" style="justify-content:flex-start;width:100%" onclick="showPage('complaints')">🚨 File a complaint</button>
+          <button class="btn btn-secondary" style="justify-content:flex-start;width:100%" onclick="showPage('bookings')">📅 Book laundry slot</button>
+          <button class="btn btn-secondary" style="justify-content:flex-start;width:100%" onclick="showPage('visitors')">👥 Register visitor</button>
+          <button class="btn btn-secondary" style="justify-content:flex-start;width:100%" onclick="showPage('leave')">✈️ Apply for leave</button>
+          <button class="btn btn-secondary" style="justify-content:flex-start;width:100%" onclick="showPage('lostfound')">🔍 Report lost item</button>
+          <button class="emergency-btn" style="padding:10px;font-size:14px" onclick="triggerEmergency()">🚨 Emergency Alert</button>
+        </div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">My complaint status</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-dot" style="background:var(--red)"></div><div class="tl-title">Bathroom light — Block C, Floor 2</div><div class="tl-body">Submitted 2 days ago</div><span class="pill pill-yellow">Pending</span></div>
+          <div class="tl-item"><div class="tl-dot" style="background:var(--green)"></div><div class="tl-title">Wi-Fi down in room</div><div class="tl-body">Staff assigned. Fixed yesterday.</div><span class="pill pill-green">Resolved</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Latest notices</div>
+        <div class="notif-item"><div class="notif-dot" style="background:var(--red)"></div><div><div class="notif-title">Power cut today 3–5 PM</div><div class="notif-body">Block B & C affected</div><div class="notif-time">2 hours ago</div></div></div>
+        <div class="notif-item"><div class="notif-dot" style="background:var(--accent)"></div><div><div class="notif-title">Gate closes at 11 PM</div><div class="notif-body">Request late-entry before 10 PM</div><div class="notif-time">5 hours ago</div></div></div>
+        <div class="notif-item"><div class="notif-dot" style="background:var(--green)"></div><div><div class="notif-title">Mess feedback survey open</div><div class="notif-body">Takes 2 minutes. Help improve quality.</div><div class="notif-time">1 day ago</div></div></div>
+      </div>
+    </div>`;
+}
+
+function studentProfile() {
+  return `
+    <div class="grid-2" style="align-items:start">
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title">Digital ID Card</div>
+          <div class="id-card">
+            <div class="id-header">
+              <div class="id-avatar">RK</div>
+              <div>
+                <div class="id-name">Rahul Kumar</div>
+                <div class="id-role">B.Tech CSE · Sem 5</div>
+                <span class="pill pill-green" style="margin-top:4px">Active</span>
+              </div>
+            </div>
+            <div class="id-grid">
+              <div><div class="id-field-label">Student ID</div><div class="id-field-val">HS-2024-0847</div></div>
+              <div><div class="id-field-label">Room</div><div class="id-field-val">B-204</div></div>
+              <div><div class="id-field-label">Block</div><div class="id-field-val">Block B</div></div>
+              <div><div class="id-field-label">Floor</div><div class="id-field-val">Floor 2</div></div>
+            </div>
+            <div class="id-footer">
+              <div>
+                <div class="id-field-label">Valid till</div>
+                <div class="id-field-val">May 2025</div>
+              </div>
+              <div class="id-qr">⬛</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:12px">
+            <button class="btn btn-secondary btn-sm">⬇ Download ID</button>
+            <button class="btn btn-secondary btn-sm">📱 Show QR</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Fees status</div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
+            <span style="color:var(--muted)">Total annual</span><span style="font-weight:500">₹54,000</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;font-size:13px">
+            <span style="color:var(--muted)">Paid so far</span><span style="color:var(--green);font-weight:500">₹49,500</span>
+          </div>
+          <div class="progress-bar" style="margin-bottom:8px"><div class="progress-fill" style="width:91.6%;background:var(--green)"></div></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:12px;font-size:13px">
+            <span style="color:var(--muted)">Balance due</span><span style="color:var(--red);font-weight:600">₹4,500</span>
+          </div>
+          <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="showPage('payments')">💳 Pay now</button>
+        </div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:14px">
+          <div class="card-title">Personal info</div>
+          <div class="form-group"><label class="form-label">Full name</label><input class="form-input" value="Rahul Kumar"></div>
+          <div class="form-group"><label class="form-label">Email</label><input class="form-input" value="rahul.kumar@hostel.edu" type="email"></div>
+          <div class="form-group"><label class="form-label">Phone</label><input class="form-input" value="+91 98765 43210"></div>
+          <div class="form-group"><label class="form-label">Emergency contact</label><input class="form-input" value="+91 98700 12345 (Father)"></div>
+          <div class="form-group"><label class="form-label">Home address</label><textarea class="form-input">12, MG Road, Lucknow, UP 226001</textarea></div>
+          <button class="btn btn-primary btn-sm">Save changes</button>
+        </div>
+        <div class="card">
+          <div class="card-title">Attendance</div>
+          <div style="font-size:32px;font-family:var(--font-h);font-weight:700;color:var(--green);margin-bottom:4px">87%</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">87 of 100 nights present</div>
+          <div class="progress-bar"><div class="progress-fill" style="width:87%;background:var(--green)"></div></div>
+          <div style="margin-top:10px;font-size:12px;color:var(--muted)">Last 30 days average</div>
+          <div class="mini-chart" id="attendChart"></div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function messPage() {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const menus = {
+    Mon: {B:'Idli, Sambar\nCoconut chutney',L:'Dal makhani\nSteamed rice, Roti',S:'Vada pav, Chai',D:'Rajma, Rice\nRoti, Raita'},
+    Tue: {B:'Poha, Jalebi\nTea, Coffee',L:'Chhole, Rice\nRoti, Salad',S:'Samosa, Chai',D:'Kadhi pakora\nRice, Roti'},
+    Wed: {B:'Poha, Eggs\nBread, Butter',L:'Dal tadka, Rice\nRoti, Curd',S:'Samosa, Chai',D:'Paneer butter\nRice, Roti'},
+    Thu: {B:'Upma, Vada\nCoffee, Tea',L:'Aloo matar\nRice, Roti, Dal',S:'Bhel puri, Chai',D:'Chicken curry\nRice, Roti'},
+    Fri: {B:'Paratha, Curd\nPickle, Tea',L:'Matar paneer\nRice, Roti, Raita',S:'Cutlet, Sauce',D:'Mix veg, Dal\nRice, Roti'},
+    Sat: {B:'Chole bhature\nChai',L:'Biryani (veg)\nRaita, Papad',S:'Pakora, Chai',D:'Dal fry, Rice\nRoti, Salad'},
+    Sun: {B:'Puri, Halwa\nTea',L:'Special thali\nSweet dish',S:'Ice cream',D:'Paneer, Naan\nDal, Rice'},
+  };
+  return `
+    <div class="sec-header"><div><div class="sec-title">Weekly Mess Menu</div><div class="sec-sub">Gate timings: Gate opens 6 AM · Closes 11 PM</div></div>
+    <button class="btn btn-secondary btn-sm" onclick="openRatingModal()">⭐ Rate today's food</button></div>
+    <div class="day-tabs" id="dayTabs">
+      ${days.map((d,i)=>`<button class="day-tab${d==='Wed'?' active':''}" onclick="switchDay('${d}',this)">${d}</button>`).join('')}
+    </div>
+    <div id="messContent"></div>
+    <div class="grid-2" style="margin-top:14px">
+      <div class="card">
+        <div class="card-title">Meal timings</div>
+        ${[['🌅 Breakfast','7:30 – 9:00 AM'],['☀️ Lunch','12:30 – 2:00 PM'],['🌤 Snacks','5:00 – 5:30 PM'],['🌙 Dinner','7:30 – 9:00 PM']].map(([m,t])=>`
+          <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);font-size:13px"><span>${m}</span><span style="color:var(--accent);font-weight:500">${t}</span></div>`).join('')}
+      </div>
+      <div class="card">
+        <div class="card-title">Special requests</div>
+        <div class="form-group"><label class="form-label">Meal type</label><select class="form-input"><option>Jain food</option><option>Vegan</option><option>Diabetic-friendly</option><option>No onion/garlic</option></select></div>
+        <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div>
+        <div class="form-group"><label class="form-label">Note</label><textarea class="form-input" rows="2" placeholder="Any specific requirement..."></textarea></div>
+        <button class="btn btn-primary btn-sm">Submit request</button>
+      </div>
+    </div>`;
+}
+
+function bookingsPage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Bookings</div><button class="btn btn-primary btn-sm" onclick="openBookingModal()">+ New booking</button></div>
+    <div class="grid-3" style="margin-bottom:16px">
+      ${[
+        {icon:'📚',name:'Study Room A',status:'2 slots free',color:'green'},
+        {icon:'🧺',name:'Laundry — Machine 2',status:'Your slot: 2 PM',color:'accent'},
+        {icon:'🏛️',name:'Common Hall',status:'Available',color:'green'},
+        {icon:'🤝',name:'Meeting Room B',status:'Fully booked',color:'red'},
+        {icon:'🏋️',name:'Gym',status:'Open 6–8 PM',color:'green'},
+        {icon:'🎮',name:'Recreation Room',status:'3 slots free',color:'green'},
+      ].map(b=>`
+        <div class="card-sm" style="cursor:pointer;transition:border-color .15s" onmouseenter="this.style.borderColor='var(--border2)'" onmouseleave="this.style.borderColor='var(--border)'">
+          <div style="font-size:24px;margin-bottom:8px">${b.icon}</div>
+          <div style="font-size:13px;font-weight:500;margin-bottom:4px">${b.name}</div>
+          <span class="pill pill-${b.color==='accent'?'yellow':b.color}">${b.status}</span>
+        </div>`).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Laundry — book a slot</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px">Machine 1 — today's availability</div>
+      <div class="slot-grid">
+        ${['7 AM','9 AM','11 AM','1 PM','3 PM','5 PM','7 PM','9 PM'].map((t,i)=>`
+          <button class="slot${[0,1,3].includes(i)?' taken':''}${i===2?' mine':''}" ${[0,1,3].includes(i)?'disabled':''} onclick="bookSlot(this,'${t}')">${t}</button>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;margin-top:12px;font-size:11px;color:var(--muted)">
+        <span>⬜ Available</span><span style="text-decoration:line-through">Taken</span><span style="color:var(--accent)">■ Your slot</span>
+      </div>
+    </div>`;
+}
+
+function complaintsPage() {
+  return `
+    <div class="sec-header">
+      <div><div class="sec-title">Complaints & Forum</div><div class="sec-sub">Semi-public · Verified students only</div></div>
+      <button class="btn btn-primary btn-sm" onclick="openComplaintModal()">+ File complaint</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      ${['All','Recklessness','Noise','Facilities','Safety','Mess','Peer report'].map((c,i)=>`
+        <button class="pill ${['pill-gray','pill-red','pill-blue','pill-yellow','pill-purple','pill-green','pill-gray'][i]}" style="cursor:pointer;padding:4px 12px;border:1px solid var(--border);background:none" onclick="filterComplaints(this)">${c}</button>`).join('')}
+    </div>
+    <div id="complaintList">
+      ${[
+        {title:'Bathroom lights out — Block C, Floor 2',body:'Three lights broken for 5+ days. Photos attached.',status:'Pending',cat:'Facilities',votes:14,color:'yellow',ago:'2h'},
+        {title:'Loud music after midnight — repeated',body:'Happens 3–4 times a week for two weeks.',status:'In review',cat:'Noise',votes:22,color:'blue',ago:'1d'},
+        {title:'Water pipeline leak — Ground floor',body:'Leaking since morning near washroom entrance.',status:'Assigned',cat:'Facilities',votes:9,color:'yellow',ago:'3h'},
+        {title:'Mess food quality — hygiene concern',body:'Found insect in rice during dinner on Wednesday.',status:'Pending',cat:'Mess',votes:31,color:'green',ago:'2d'},
+        {title:'Food wastage & aggression in mess',body:'Video evidence submitted. Warden notified.',status:'Resolved',cat:'Recklessness',votes:31,color:'red',ago:'3d'},
+      ].map(c=>`
+        <div class="complaint-card">
+          <div class="complaint-top">
+            <div class="complaint-title">${c.title}</div>
+            <span class="pill pill-${c.status==='Resolved'?'green':c.status==='Pending'?'yellow':c.status==='Assigned'?'purple':'blue'}">${c.status}</span>
+          </div>
+          <div class="complaint-body">${c.body}</div>
+          <div class="complaint-foot">
+            <button class="upvote-btn${c.votes>20?' voted':''}" onclick="toggleVote(this)">▲ <span>${c.votes}</span></button>
+            <span class="pill pill-gray">${c.cat}</span>
+            <span style="font-size:11px;color:var(--muted2);margin-left:auto">${c.ago} ago</span>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function noticesPage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Notices & Announcements</div></div>
+    <div class="announce" style="border-color:rgba(232,112,96,.3);background:var(--red-dim)">
+      <span class="announce-icon">🔴</span>
+      <div><strong style="color:var(--red)">Urgent:</strong> Power cut today 3–5 PM — Block B & C. Generator covers common areas only.</div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Notice</th><th>Category</th><th>Date</th><th>Priority</th></tr></thead>
+        <tbody>
+          ${[
+            ['Power cut — Block B & C, 3–5 PM','Maintenance','Today','Urgent','red'],
+            ['Gate curfew reminder — 11 PM','Security','Today','Info','yellow'],
+            ['Mess feedback survey open','Mess','Yesterday','Action','green'],
+            ['Study room cleaning — Sunday 10 AM','Facilities','2d ago','General','gray'],
+            ['Festival holiday — hostel closed 25 Oct','Academic','3d ago','Info','blue'],
+            ['New Wi-Fi password — Block A','Facilities','5d ago','Info','blue'],
+          ].map(([n,c,d,p,color])=>`
+            <tr>
+              <td style="font-weight:500">${n}</td>
+              <td><span class="pill pill-gray">${c}</span></td>
+              <td style="color:var(--muted)">${d}</td>
+              <td><span class="pill pill-${color}">${p}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function lostFoundPage() {
+  return `
+    <div class="sec-header">
+      <div><div class="sec-title">Lost & Found Board</div><div class="sec-sub">Verified hostel students only</div></div>
+      <button class="btn btn-primary btn-sm" onclick="openLFModal()">+ Post item</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="pill pill-gray" style="cursor:pointer;padding:4px 12px;border:1px solid var(--border)">All</button>
+      <button class="pill pill-red" style="cursor:pointer;padding:4px 12px;border:1px solid var(--border)">Lost</button>
+      <button class="pill pill-green" style="cursor:pointer;padding:4px 12px;border:1px solid var(--border)">Found</button>
+      <button class="pill pill-gray" style="cursor:pointer;padding:4px 12px;border:1px solid var(--border);opacity:.5">Resolved</button>
+      <select class="form-input" style="width:auto;font-size:12px;padding:4px 10px;margin-left:auto">
+        <option>All blocks</option><option>Block A</option><option>Block B</option><option>Block C</option>
+      </select>
+    </div>
+    ${[
+      {icon:'🎧',title:'Blue Sony earphones',desc:'Left in common room sofa ~10 PM. Small scratch on left side.',status:'Lost',loc:'Block B · Floor 1',ago:'2h'},
+      {icon:'🪪',title:'Student ID card',desc:'Found near mess entrance. Verify details before handover.',status:'Found',loc:'Common area · Mess',ago:'5h'},
+      {icon:'☂️',title:'Black umbrella',desc:'Has a small red tag "RK" on handle. Lost in laundry room.',status:'Lost',loc:'Block C · Laundry',ago:'1d'},
+      {icon:'🎒',title:'Green backpack',desc:'Found near study room 2 with some books inside.',status:'Found',loc:'Block A · Study room',ago:'2d'},
+    ].map(item=>`
+      <div class="lf-card">
+        <div class="lf-img">${item.icon}</div>
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px">
+            <div style="font-size:13px;font-weight:500">${item.title}</div>
+            <span class="pill pill-${item.status==='Lost'?'red':'green'}">${item.status}</span>
+          </div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:6px;line-height:1.4">${item.desc}</div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <span style="font-size:11px;color:var(--muted);background:var(--bg2);padding:2px 8px;border-radius:99px;border:1px solid var(--border)">📍 ${item.loc}</span>
+            <button class="btn btn-green btn-sm" onclick="claimItem(this)">${item.status==='Lost'?'I found this':'This is mine'}</button>
+            <span style="font-size:11px;color:var(--muted2);margin-left:auto">${item.ago} ago</span>
+          </div>
+        </div>
+      </div>`).join('')}`;
+}
+
+function paymentsPage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Payments & Fees</div></div>
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-label">Total fees</div><div class="stat-value">₹54,000</div><div class="stat-icon">💰</div></div>
+      <div class="stat"><div class="stat-label">Paid</div><div class="stat-value" style="color:var(--green)">₹49,500</div><div class="stat-change up">91.6% complete</div><div class="stat-icon">✅</div></div>
+      <div class="stat"><div class="stat-label">Due</div><div class="stat-value" style="color:var(--red)">₹4,500</div><div class="stat-change down">Due in 8 days</div><div class="stat-icon">⚠️</div></div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Pay now</div>
+        <div class="form-group"><label class="form-label">Amount</label><input class="form-input" value="4500" type="number"></div>
+        <div class="form-group"><label class="form-label">Payment method</label>
+          <select class="form-input"><option>UPI (PhonePe / GPay)</option><option>Debit / Credit Card</option><option>Net Banking</option><option>Razorpay</option></select>
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center" onclick="payNow()">Pay ₹4,500 →</button>
+        <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:8px">Secured by Razorpay · 256-bit SSL</div>
+      </div>
+      <div class="card">
+        <div class="card-title">Payment history</div>
+        <table class="table" style="margin:-8px">
+          <thead><tr><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            ${[['Jan 2025','₹18,000','Paid'],['Oct 2024','₹18,000','Paid'],['Jul 2024','₹13,500','Paid'],['Apr 2024','₹4,500','Due']].map(([d,a,s])=>`
+              <tr><td style="color:var(--muted)">${d}</td><td style="font-weight:500">${a}</td><td><span class="pill pill-${s==='Paid'?'green':'red'}">${s}</span></td></tr>`).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function leavePage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Leave Application</div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Apply for leave</div>
+        <div class="form-group"><label class="form-label">Leave type</label><select class="form-input"><option>Home visit</option><option>Medical</option><option>Emergency</option><option>Academic</option><option>Other</option></select></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">From date</label><input class="form-input" type="date"></div>
+          <div class="form-group"><label class="form-label">To date</label><input class="form-input" type="date"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Destination</label><input class="form-input" placeholder="Where are you going?"></div>
+        <div class="form-group"><label class="form-label">Reason</label><textarea class="form-input" placeholder="Brief reason for leave..."></textarea></div>
+        <div class="form-group"><label class="form-label">Parent/Guardian contact</label><input class="form-input" placeholder="+91 98765 XXXXX"></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center">Submit leave request</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Leave history</div>
+        ${[
+          {from:'Oct 15',to:'Oct 18',type:'Home visit',status:'Approved'},
+          {from:'Nov 1',to:'Nov 3',type:'Home visit',status:'Pending'},
+          {from:'Sep 5',to:'Sep 6',type:'Medical',status:'Approved'},
+        ].map(l=>`
+          <div class="card-sm" style="margin-bottom:8px">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+              <span style="font-size:13px;font-weight:500">${l.type}</span>
+              <span class="pill pill-${l.status==='Approved'?'green':'yellow'}">${l.status}</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted)">${l.from} → ${l.to}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+function visitorsPage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Visitor Management</div></div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">Register a visitor</div>
+        <div class="form-group"><label class="form-label">Visitor name</label><input class="form-input" placeholder="Full name"></div>
+        <div class="form-group"><label class="form-label">Relation</label><select class="form-input"><option>Parent</option><option>Sibling</option><option>Friend</option><option>Relative</option><option>Other</option></select></div>
+        <div class="form-group"><label class="form-label">Phone</label><input class="form-input" type="tel" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="grid-2">
+          <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div>
+          <div class="form-group"><label class="form-label">Expected time</label><input class="form-input" type="time"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Purpose</label><textarea class="form-input" rows="2" placeholder="Purpose of visit..."></textarea></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center">Generate gate pass</button>
+      </div>
+      <div class="card">
+        <div class="card-title">Visitor log</div>
+        ${[
+          {name:'Ramesh Kumar (Father)',date:'Oct 14, 2:30 PM',status:'Completed'},
+          {name:'Priya Sharma (Friend)',date:'Oct 10, 4:00 PM',status:'Completed'},
+          {name:'Sunita Devi (Mother)',date:'Nov 2, 11:00 AM',status:'Upcoming'},
+        ].map(v=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div><div style="font-size:13px;font-weight:500">${v.name}</div><div style="font-size:12px;color:var(--muted)">${v.date}</div></div>
+            <span class="pill pill-${v.status==='Upcoming'?'yellow':'green'}">${v.status}</span>
+          </div>`).join('')}
+        <div style="margin-top:14px;padding:12px;background:var(--bg3);border-radius:var(--r-sm)">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">Gate timings</div>
+          <div style="font-size:13px;font-weight:500">Open: 6:00 AM &nbsp;·&nbsp; Close: 11:00 PM</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Late entry request must be submitted by 10 PM</div>
+        </div>
+      </div>
+    </div>`;
+}
+
+function chatPage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Chat with Warden</div></div>
+    <div class="grid-2" style="align-items:start">
+      <div class="card">
+        <div class="card-title">Dr. Anita Das — Warden <span class="live-dot"></span></div>
+        <div class="chat-wrap">
+          <div class="chat-messages" id="chatMessages">
+            <div class="msg msg-in"><div>Hello Rahul! How can I help you today?</div><div class="msg-time">10:02 AM</div></div>
+            <div class="msg msg-out"><div>Ma'am, the bathroom lights in Block C Floor 2 are still not fixed.</div><div class="msg-time">10:05 AM</div></div>
+            <div class="msg msg-in"><div>I've assigned the electrician. Should be done by today evening.</div><div class="msg-time">10:07 AM</div></div>
+            <div class="msg msg-out"><div>Thank you ma'am!</div><div class="msg-time">10:08 AM</div></div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chatInput" placeholder="Type a message..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-send" onclick="sendChat()">Send</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Emergency contacts</div>
+        ${[
+          {label:'Warden (Dr. Anita Das)',phone:'+91 94001 23456',color:'green'},
+          {label:'Security desk',phone:'+91 94002 34567',color:'blue'},
+          {label:'Medical / Nurse',phone:'+91 94003 45678',color:'red'},
+          {label:'Hostel office',phone:'+91 94004 56789',color:'yellow'},
+        ].map(c=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+            <div><div style="font-size:13px;font-weight:500">${c.label}</div><div style="font-size:12px;color:var(--muted)">${c.phone}</div></div>
+            <button class="btn btn-sm" style="background:var(--${c.color}-dim);color:var(--${c.color});border:1px solid rgba(255,255,255,.1)">Call</button>
+          </div>`).join('')}
+        <button class="emergency-btn" style="margin-top:14px" onclick="triggerEmergency()">🚨 Emergency Alert</button>
+      </div>
+    </div>`;
+}
+
+function eventsPage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Events & Meetups</div><button class="btn btn-primary btn-sm">+ Create event</button></div>
+    <div class="grid-2">
+      ${[
+        {icon:'🏀',title:'Basketball — Block B vs C',date:'Today 6 PM',loc:'Sports ground',going:12,color:'green'},
+        {icon:'🍕',title:'Pizza night — Block A common room',date:'Tomorrow 8 PM',loc:'Common Room A',going:8,color:'yellow'},
+        {icon:'🎵',title:'Music jam session',date:'Saturday 5 PM',loc:'Recreation room',going:5,color:'purple'},
+        {icon:'📚',title:'Group study — Physics exam',date:'Friday 9 PM',loc:'Study Room B',going:14,color:'blue'},
+      ].map(e=>`
+        <div class="card">
+          <div style="font-size:28px;margin-bottom:10px">${e.icon}</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:4px">${e.title}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:4px">📅 ${e.date}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:10px">📍 ${e.loc}</div>
+          <div style="display:flex;align-items:center;justify-content:space-between">
+            <span class="pill pill-${e.color}">${e.going} going</span>
+            <button class="btn btn-secondary btn-sm" onclick="rsvp(this)">RSVP</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function notificationsPage() {
+  return `
+    <div class="sec-header"><div class="sec-title">Notifications</div><button class="btn btn-secondary btn-sm" onclick="markAllRead()">Mark all read</button></div>
+    <div class="card">
+      ${[
+        {icon:'🔴',title:'Payment reminder',body:'₹4,500 hostel fee due in 8 days. Pay now to avoid late fee.',time:'10 min ago',unread:true},
+        {icon:'🔶',title:'Complaint update',body:'Your complaint "Bathroom light" has been assigned to staff.',time:'2 hrs ago',unread:true},
+        {icon:'📢',title:'Warden notice',body:'Power cut today 3–5 PM in Block B & C.',time:'3 hrs ago',unread:true},
+        {icon:'✅',title:'Leave approved',body:'Your leave request for Oct 15–18 has been approved.',time:'Yesterday'},
+        {icon:'💬',title:'New message',body:'Warden replied to your chat message.',time:'Yesterday'},
+        {icon:'🔍',title:'Lost & Found match',body:'A found item "earphones" may match your lost item post.',time:'2 days ago'},
+        {icon:'🎉',title:'Event reminder',body:'Basketball match today at 6 PM at sports ground.',time:'2 days ago'},
+      ].map(n=>`
+        <div class="notif-item" style="${n.unread?'background:var(--accent-dim);margin:-1px -20px;padding:12px 20px;':''}">
+          <div class="notif-dot" style="background:var(--${n.unread?'accent':'muted2'})"></div>
+          <div style="flex:1">
+            <div class="notif-title">${n.icon} ${n.title}</div>
+            <div class="notif-body">${n.body}</div>
+            <div class="notif-time">${n.time}</div>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+// ═══ ADMIN PAGES ══════════════════════════════════════════
+function getAdminPage(id) {
+  switch(id) {
+    case 'dashboard': return adminDashboard();
+    case 'students': return adminStudents();
+    case 'rooms': return adminRooms();
+    case 'complaints': return adminComplaints();
+    case 'mess': return messPage();
+    case 'notices': return adminNotices();
+    case 'leave': return adminLeave();
+    case 'visitors': return adminVisitors();
+    case 'payments': return adminPayments();
+    case 'reports': return adminReports();
+    case 'chat': return adminChat();
+    case 'notifications': return notificationsPage();
+    default: return `<div class="card"><p style="color:var(--muted)">Page coming soon.</p></div>`;
+  }
+}
+
+function adminDashboard() {
+  return `
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-label">Total students</div><div class="stat-value">248</div><div class="stat-change up">+4 this month</div><div class="stat-icon">🎓</div></div>
+      <div class="stat"><div class="stat-label">Occupancy</div><div class="stat-value">94%</div><div class="stat-change up">235 / 250 beds</div><div class="stat-icon">🏠</div></div>
+      <div class="stat"><div class="stat-label">Open complaints</div><div class="stat-value" style="color:var(--red)">12</div><div class="stat-change down">5 pending 48h+</div><div class="stat-icon">🚨</div></div>
+      <div class="stat"><div class="stat-label">Fees collected</div><div class="stat-value">₹8.4L</div><div class="stat-change up">This quarter</div><div class="stat-icon">💳</div></div>
+    </div>
+    <div class="grid-2" style="margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">Complaints by category</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          ${[['Facilities',42,'green'],['Noise',28,'blue'],['Recklessness',18,'red'],['Mess',12,'yellow']].map(([c,v,color])=>`
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${c}</span><span style="color:var(--${color})">${v}%</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${v}%;background:var(--${color})"></div></div></div>`).join('')}
+        </div>
+        <div class="mini-chart" id="adminChart"></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Pending actions</div>
+        ${[
+          {label:'Leave requests',count:4,color:'yellow',page:'leave'},
+          {label:'Visitor approvals',count:2,color:'blue',page:'visitors'},
+          {label:'Unassigned complaints',count:3,color:'red',page:'complaints'},
+          {label:'Fee defaulters',count:8,color:'red',page:'payments'},
+        ].map(a=>`
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="showPage('${a.page}')">
+            <span style="font-size:13px">${a.label}</span>
+            <span class="pill pill-${a.color}">${a.count} pending</span>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Recent activity</div>
+      <table class="table">
+        <thead><tr><th>Student</th><th>Action</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody>
+          ${[
+            ['Rahul Kumar','Filed complaint: Bathroom light','2h ago','Pending'],
+            ['Priya Sharma','Submitted leave request','4h ago','Review'],
+            ['Amit Singh','Fee payment ₹18,000','Yesterday','Confirmed'],
+            ['Neha Gupta','Registered visitor','Yesterday','Approved'],
+            ['Rohan Das','Lost & Found post','2d ago','Active'],
+          ].map(([s,a,t,st])=>`
+            <tr><td style="font-weight:500">${s}</td><td style="color:var(--muted)">${a}</td><td style="color:var(--muted2)">${t}</td>
+            <td><span class="pill pill-${st==='Confirmed'?'green':st==='Pending'?'yellow':st==='Approved'?'green':'blue'}">${st}</span></td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminStudents() {
+  return `
+    <div class="sec-header">
+      <div><div class="sec-title">Student Management</div><div class="sec-sub">248 students enrolled</div></div>
+      <div style="display:flex;gap:8px">
+        <input class="form-input" placeholder="Search students..." style="width:220px">
+        <button class="btn btn-primary btn-sm">+ Add student</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Student</th><th>Room</th><th>Course</th><th>Fees</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${[
+            ['Rahul Kumar','B-204','B.Tech CSE','Partial','Active'],
+            ['Priya Sharma','A-108','B.Tech ECE','Paid','Active'],
+            ['Amit Singh','C-312','BCA','Paid','Active'],
+            ['Neha Gupta','A-204','MBA','Defaulter','On leave'],
+            ['Rohan Das','B-106','B.Tech ME','Paid','Active'],
+          ].map(([n,r,c,f,s])=>`
+            <tr>
+              <td><div style="display:flex;align-items:center;gap:8px"><div class="avatar" style="width:28px;height:28px;font-size:10px">${n.split(' ').map(w=>w[0]).join('')}</div>${n}</div></td>
+              <td>${r}</td><td style="color:var(--muted)">${c}</td>
+              <td><span class="pill pill-${f==='Paid'?'green':f==='Partial'?'yellow':'red'}">${f}</span></td>
+              <td><span class="pill pill-${s==='Active'?'green':s==='On leave'?'yellow':'gray'}">${s}</span></td>
+              <td><div style="display:flex;gap:4px"><button class="btn-icon btn btn-sm">✏️</button><button class="btn-icon btn btn-sm">🗑️</button></div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminRooms() {
+  return `
+    <div class="sec-header"><div><div class="sec-title">Room Allocation</div><div class="sec-sub">235 / 250 occupied</div></div><button class="btn btn-primary btn-sm">+ Allocate room</button></div>
+    <div class="grid-3" style="margin-bottom:14px">
+      <div class="stat"><div class="stat-label">Total rooms</div><div class="stat-value">125</div><div class="stat-icon">🏠</div></div>
+      <div class="stat"><div class="stat-label">Occupied</div><div class="stat-value" style="color:var(--green)">118</div><div class="stat-icon">✅</div></div>
+      <div class="stat"><div class="stat-label">Vacant</div><div class="stat-value" style="color:var(--accent)">7</div><div class="stat-icon">🔑</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Block overview</div>
+      <table class="table">
+        <thead><tr><th>Block</th><th>Floors</th><th>Total rooms</th><th>Occupied</th><th>Vacancy</th><th>Occupancy</th></tr></thead>
+        <tbody>
+          ${[['Block A',3,40,38,2,'95%'],['Block B',3,45,42,3,'93%'],['Block C',3,40,38,2,'95%']].map(([b,f,t,o,v,oc])=>`
+            <tr><td style="font-weight:500">${b}</td><td>${f}</td><td>${t}</td><td style="color:var(--green)">${o}</td><td style="color:var(--accent)">${v}</td>
+            <td><div class="progress-bar" style="width:100px;display:inline-flex"><div class="progress-fill" style="width:${oc};background:var(--green)"></div></div> ${oc}</td></tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminComplaints() {
+  return `
+    <div class="sec-header"><div><div class="sec-title">Complaints Management</div><div class="sec-sub">12 open · 5 urgent</div></div>
+    <button class="btn btn-primary btn-sm">Broadcast update</button></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Complaint</th><th>Student</th><th>Category</th><th>Status</th><th>Votes</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${[
+            ['Bathroom lights out — Block C','Rahul Kumar','Facilities','Pending',14],
+            ['Loud music after midnight','Anonymous','Noise','In review',22],
+            ['Water pipeline leak','Priya Sharma','Facilities','Assigned',9],
+            ['Mess food hygiene concern','Anonymous','Mess','Pending',31],
+            ['Wi-Fi down — Room 204','Amit Singh','Facilities','Resolved',4],
+          ].map(([t,s,c,st,v])=>`
+            <tr>
+              <td style="font-weight:500;max-width:200px">${t}</td>
+              <td style="color:var(--muted)">${s}</td>
+              <td><span class="pill pill-gray">${c}</span></td>
+              <td><span class="pill pill-${st==='Resolved'?'green':st==='Pending'?'yellow':st==='Assigned'?'purple':'blue'}">${st}</span></td>
+              <td>▲ ${v}</td>
+              <td><div style="display:flex;gap:4px">
+                <button class="btn btn-green btn-sm btn-icon" onclick="resolveComplaint(this)">✓</button>
+                <button class="btn-icon btn btn-sm">👤</button>
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminNotices() {
+  return `
+    <div class="sec-header"><div class="sec-title">Announcements</div><button class="btn btn-primary btn-sm" onclick="openNoticeModal()">+ Broadcast notice</button></div>
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-title">New announcement</div>
+      <div class="form-group"><label class="form-label">Title</label><input class="form-input" placeholder="Notice title..."></div>
+      <div class="form-group"><label class="form-label">Category</label><select class="form-input"><option>General</option><option>Urgent</option><option>Maintenance</option><option>Academic</option><option>Security</option></select></div>
+      <div class="form-group"><label class="form-label">Message</label><textarea class="form-input" rows="3" placeholder="Write your announcement..."></textarea></div>
+      <div style="display:flex;gap:8px"><button class="btn btn-primary">📢 Broadcast to all</button><button class="btn btn-secondary">Preview</button></div>
+    </div>
+    ${noticesPage()}`;
+}
+
+function adminLeave() {
+  return `
+    <div class="sec-header"><div><div class="sec-title">Leave Requests</div><div class="sec-sub">4 pending approval</div></div></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Student</th><th>Type</th><th>Dates</th><th>Reason</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${[
+            ['Rahul Kumar','Home visit','Nov 1–3','Festival holiday','Pending'],
+            ['Neha Gupta','Medical','Oct 28–29','Doctor appointment','Pending'],
+            ['Amit Singh','Emergency','Oct 30','Family emergency','Pending'],
+            ['Priya Sharma','Home visit','Nov 5–7','Sister\'s wedding','Pending'],
+            ['Rohan Das','Academic','Oct 25','College event','Approved'],
+          ].map(([n,t,d,r,s])=>`
+            <tr>
+              <td style="font-weight:500">${n}</td><td>${t}</td><td style="color:var(--muted)">${d}</td><td style="color:var(--muted);max-width:160px">${r}</td>
+              <td><span class="pill pill-${s==='Approved'?'green':'yellow'}">${s}</span></td>
+              <td><div style="display:flex;gap:4px">
+                <button class="btn btn-green btn-sm" onclick="approveLeave(this)">✓ Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="rejectLeave(this)">✕ Reject</button>
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminVisitors() {
+  return `
+    <div class="sec-header"><div><div class="sec-title">Visitor Log</div><div class="sec-sub">2 pending approval</div></div></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Visitor</th><th>Student</th><th>Relation</th><th>Date & Time</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${[
+            ['Ramesh Kumar','Rahul Kumar','Father','Nov 2, 11:00 AM','Pending'],
+            ['Sunita Patel','Priya Sharma','Mother','Nov 3, 2:00 PM','Pending'],
+            ['Ankit Das','Rohan Das','Brother','Oct 28, 3:00 PM','Approved'],
+            ['Dr. Meera Singh','Neha Gupta','Doctor','Oct 27, 10:00 AM','Completed'],
+          ].map(([v,s,r,d,st])=>`
+            <tr>
+              <td style="font-weight:500">${v}</td><td>${s}</td><td style="color:var(--muted)">${r}</td><td style="color:var(--muted)">${d}</td>
+              <td><span class="pill pill-${st==='Approved'?'green':st==='Pending'?'yellow':st==='Completed'?'blue':'red'}">${st}</span></td>
+              <td><div style="display:flex;gap:4px">
+                ${st==='Pending'?`<button class="btn btn-green btn-sm" onclick="this.closest('tr').cells[4].innerHTML='<span class=\\'pill pill-green\\'>Approved</span>';this.parentElement.innerHTML=''">✓ Approve</button>
+                <button class="btn btn-danger btn-sm" onclick="this.closest('tr').cells[4].innerHTML='<span class=\\'pill pill-red\\'>Rejected</span>';this.parentElement.innerHTML=''">✕</button>`:'<span style="color:var(--muted2);font-size:12px">—</span>'}
+              </div></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminPayments() {
+  return `
+    <div class="sec-header"><div class="sec-title">Fee Management</div></div>
+    <div class="grid-4" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-label">Total expected</div><div class="stat-value">₹13.4L</div><div class="stat-icon">💰</div></div>
+      <div class="stat"><div class="stat-label">Collected</div><div class="stat-value" style="color:var(--green)">₹11.2L</div><div class="stat-change up">83.6%</div><div class="stat-icon">✅</div></div>
+      <div class="stat"><div class="stat-label">Pending</div><div class="stat-value" style="color:var(--red)">₹2.2L</div><div class="stat-change down">16.4%</div><div class="stat-icon">⚠️</div></div>
+      <div class="stat"><div class="stat-label">Defaulters</div><div class="stat-value" style="color:var(--red)">8</div><div class="stat-change down">↑2 this week</div><div class="stat-icon">🔴</div></div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Student</th><th>Room</th><th>Total</th><th>Paid</th><th>Due</th><th>Status</th></tr></thead>
+        <tbody>
+          ${[
+            ['Rahul Kumar','B-204','₹54,000','₹49,500','₹4,500','Partial'],
+            ['Priya Sharma','A-108','₹54,000','₹54,000','—','Paid'],
+            ['Amit Singh','C-312','₹54,000','₹54,000','—','Paid'],
+            ['Neha Gupta','A-204','₹54,000','₹0','₹54,000','Defaulter'],
+            ['Rohan Das','B-106','₹54,000','₹36,000','₹18,000','Partial'],
+          ].map(([n,r,t,p,d,s])=>`
+            <tr>
+              <td style="font-weight:500">${n}</td><td>${r}</td><td>${t}</td>
+              <td style="color:var(--green)">${p}</td><td style="color:var(--red)">${d}</td>
+              <td><span class="pill pill-${s==='Paid'?'green':s==='Defaulter'?'red':'yellow'}">${s}</span></td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+function adminReports() {
+  return `
+    <div class="sec-header"><div class="sec-title">Reports</div></div>
+    <div class="grid-2">
+      ${[
+        {icon:'📊',title:'Occupancy report',desc:'Room utilization, block-wise breakdown, monthly trends.'},
+        {icon:'💳',title:'Fee collection report',desc:'Payments received, defaulters list, quarterly summary.'},
+        {icon:'🚨',title:'Complaints report',desc:'Category-wise, resolution time, staff performance.'},
+        {icon:'🍽️',title:'Mess feedback report',desc:'Daily ratings, popular dishes, wastage data.'},
+        {icon:'✈️',title:'Leave report',desc:'Approved, rejected, frequency per student.'},
+        {icon:'👥',title:'Visitor log report',desc:'Monthly visitor count, block-wise data.'},
+      ].map(r=>`
+        <div class="card" style="cursor:pointer" onmouseenter="this.style.borderColor='var(--border2)'" onmouseleave="this.style.borderColor='var(--border)'">
+          <div style="font-size:28px;margin-bottom:10px">${r.icon}</div>
+          <div style="font-size:14px;font-weight:600;margin-bottom:5px">${r.title}</div>
+          <div style="font-size:12px;color:var(--muted);margin-bottom:12px">${r.desc}</div>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-secondary btn-sm" onclick="alert('Downloading PDF...')">⬇ PDF</button>
+            <button class="btn btn-secondary btn-sm" onclick="alert('Downloading Excel...')">⬇ Excel</button>
+          </div>
+        </div>`).join('')}
+    </div>`;
+}
+
+function adminChat() {
+  return `
+    <div class="sec-header"><div class="sec-title">Messages</div></div>
+    <div class="grid-2" style="align-items:start">
+      <div class="card">
+        <div class="card-title">Conversations</div>
+        ${['Rahul Kumar','Priya Sharma','Amit Singh','Rohan Das'].map((n,i)=>`
+          <div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="selectChat('${n}')">
+            <div class="avatar" style="width:34px;height:34px;font-size:12px">${n.split(' ').map(w=>w[0]).join('')}</div>
+            <div style="flex:1"><div style="font-size:13px;font-weight:500">${n}</div><div style="font-size:11px;color:var(--muted)">Room B-${200+i*2}</div></div>
+            ${i<2?`<span style="width:8px;height:8px;border-radius:50%;background:var(--accent);display:inline-block"></span>`:''}
+          </div>`).join('')}
+      </div>
+      <div class="card">${chatPage().split('<div class="sec-header">')[1]||''}</div>
+    </div>`;
+}
+
+// ═══ STAFF PAGES ══════════════════════════════════════════
+function getStaffPage(id) {
+  switch(id) {
+    case 'dashboard': return staffDashboard();
+    case 'tasks': return staffTasks();
+    case 'complaints': return staffComplaints();
+    case 'chat': return chatPage();
+    case 'notifications': return notificationsPage();
+    default: return `<div class="card"><p style="color:var(--muted)">Page coming soon.</p></div>`;
+  }
+}
+
+function staffDashboard() {
+  return `
+    <div class="grid-3" style="margin-bottom:16px">
+      <div class="stat"><div class="stat-label">Tasks today</div><div class="stat-value">5</div><div class="stat-change down">3 pending</div><div class="stat-icon">✅</div></div>
+      <div class="stat"><div class="stat-label">Completed</div><div class="stat-value" style="color:var(--green)">12</div><div class="stat-change up">This week</div><div class="stat-icon">🏆</div></div>
+      <div class="stat"><div class="stat-label">Urgent</div><div class="stat-value" style="color:var(--red)">2</div><div class="stat-change down">Need attention</div><div class="stat-icon">🚨</div></div>
+    </div>
+    ${staffTasks()}`;
+}
+
+function staffTasks() {
+  return `
+    <div class="sec-header"><div class="sec-title">My Tasks</div></div>
+    <div class="card">
+      ${[
+        {title:'Fix bathroom light — Block C, Floor 2',priority:'Urgent',status:'Pending',time:'Assigned 2h ago'},
+        {title:'Repair water tap — Room A-108',priority:'High',status:'In progress',time:'Assigned 5h ago'},
+        {title:'Wi-Fi router restart — Block B',priority:'Medium',status:'Completed',time:'Done 1h ago'},
+        {title:'Clean common room — Block A',priority:'Low',status:'Pending',time:'Assigned 1d ago'},
+      ].map(t=>`
+        <div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)">
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:500;margin-bottom:3px">${t.title}</div>
+            <div style="font-size:11px;color:var(--muted)">${t.time}</div>
+          </div>
+          <span class="pill pill-${t.priority==='Urgent'?'red':t.priority==='High'?'yellow':'gray'}">${t.priority}</span>
+          <select class="form-input" style="width:130px;font-size:12px;padding:4px 8px" onchange="updateTaskStatus(this)">
+            <option ${t.status==='Pending'?'selected':''}>Pending</option>
+            <option ${t.status==='In progress'?'selected':''}>In progress</option>
+            <option ${t.status==='Completed'?'selected':''}>Completed</option>
+          </select>
+        </div>`).join('')}
+    </div>`;
+}
+
+function staffComplaints() {
+  return `
+    <div class="sec-header"><div class="sec-title">Assigned Complaints</div></div>
+    ${complaintsPage().split('<div class="sec-header">')[1]||complaintsPage()}`;
+}
+
+// ─── INTERACTION HELPERS ──────────────────────────────────
+function initPageJS(id) {
+  if (id === 'dashboard' || id === 'profile') {
+    setTimeout(() => {
+      const el = document.getElementById('attendChart') || document.getElementById('adminChart');
+      if (el) drawMiniChart(el);
+    }, 100);
+  }
+  if (id === 'mess') {
+    setTimeout(() => switchDay('Wed', document.querySelector('.day-tab.active')), 50);
+  }
+}
+
+function drawMiniChart(el) {
+  const vals = [70,85,60,90,75,88,95,80,65,72,88,92,78,85,90,95,88,76,82,90,85,78,92,88,80,95,88,85,72,90];
+  el.innerHTML = vals.slice(-14).map((v,i) => `<div class="bar${i===13?' active-bar':''}" style="height:${v}%" title="${v}%"></div>`).join('');
+}
+
+function switchDay(day, btn) {
+  if (btn) { document.querySelectorAll('.day-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+  const menus = {
+    Mon:{B:'Idli, Sambar\nCoconut chutney',L:'Dal makhani, Rice\nRoti, Salad',S:'Vada pav, Chai',D:'Rajma, Rice\nRoti, Raita'},
+    Tue:{B:'Poha, Jalebi\nTea, Coffee',L:'Chhole, Rice\nRoti, Salad',S:'Samosa, Chai',D:'Kadhi pakora\nRice, Roti'},
+    Wed:{B:'Poha, Boiled eggs\nBread & Butter, Tea',L:'Dal tadka, Rice\nRoti, Curd, Mix veg',S:'Samosa, Chai',D:'Paneer butter masala\nRice, Roti, Salad'},
+    Thu:{B:'Upma, Vada\nCoffee, Tea',L:'Aloo matar, Rice\nRoti, Dal',S:'Bhel puri, Chai',D:'Chicken curry\nRice, Roti'},
+    Fri:{B:'Paratha, Curd\nPickle, Tea',L:'Matar paneer, Rice\nRoti, Raita',S:'Cutlet, Sauce',D:'Mix veg, Dal\nRice, Roti'},
+    Sat:{B:'Chole bhature\nChai',L:'Veg Biryani\nRaita, Papad',S:'Pakora, Chai',D:'Dal fry, Rice\nRoti, Salad'},
+    Sun:{B:'Puri, Halwa\nTea',L:'Special thali\nGulab jamun',S:'Ice cream',D:'Paneer, Naan\nDal, Rice'},
+  };
+  const m = menus[day] || menus.Wed;
+  const el = document.getElementById('messContent');
+  if (!el) return;
+  el.innerHTML = `<div class="mess-grid">${[['🌅 Breakfast',m.B,'7:30–9:00 AM'],['☀️ Lunch',m.L,'12:30–2:00 PM'],['🌤 Snacks',m.S,'5:00–5:30 PM'],['🌙 Dinner',m.D,'7:30–9:00 PM']].map(([n,items,t])=>`
+    <div class="meal-card"><div class="meal-name">${n}</div><div class="meal-items">${items.replace(/\n/g,'<br>')}</div><div class="meal-time">${t}</div></div>`).join('')}
+  </div>
+  <div style="background:var(--accent-dim);border:1px solid rgba(240,192,96,.25);border-radius:var(--r-sm);padding:10px 14px;margin-top:10px;font-size:13px">⭐ <strong style="color:var(--accent)">Today's special:</strong> Gulab jamun — served after dinner</div>`;
+}
+
+function toggleVote(btn) {
+  btn.classList.toggle('voted');
+  const n = parseInt(btn.querySelector('span').textContent);
+  btn.querySelector('span').textContent = btn.classList.contains('voted') ? n+1 : n-1;
+}
+
+function bookSlot(btn, time) {
+  document.querySelectorAll('.slot:not(.taken)').forEach(s => s.classList.remove('mine'));
+  btn.classList.add('mine');
+  btn.textContent = btn.textContent + ' ✓';
+}
+
+function claimItem(btn) { btn.textContent = 'Claim sent ✓'; btn.disabled = true; btn.style.opacity = '.6'; }
+
+function sendChat() {
+  const input = document.getElementById('chatInput');
+  const msgs = document.getElementById('chatMessages');
+  if (!input || !msgs || !input.value.trim()) return;
+  const div = document.createElement('div');
+  div.className = 'msg msg-out';
+  div.innerHTML = `<div>${input.value}</div><div class="msg-time">Just now</div>`;
+  msgs.appendChild(div);
+  input.value = '';
+  msgs.scrollTop = msgs.scrollHeight;
+  setTimeout(() => {
+    const reply = document.createElement('div');
+    reply.className = 'msg msg-in';
+    reply.innerHTML = `<div>Thank you for your message. I'll look into this right away.</div><div class="msg-time">Just now</div>`;
+    msgs.appendChild(reply);
+    msgs.scrollTop = msgs.scrollHeight;
+  }, 1000);
+}
+
+function rsvp(btn) { btn.textContent = btn.textContent === 'RSVP' ? 'Going ✓' : 'RSVP'; btn.classList.toggle('btn-primary'); }
+function markAllRead() { document.querySelectorAll('[style*="accent-dim"]').forEach(el => el.removeAttribute('style')); }
+function payNow() { alert('Redirecting to Razorpay payment gateway...'); }
+function triggerEmergency() { alert('🚨 Emergency alert sent to Warden and Security!\n\nThey have been notified of your location (Block B, Room 204).'); }
+function approveLeave(btn) { btn.closest('tr').cells[4].innerHTML = '<span class="pill pill-green">Approved</span>'; btn.parentElement.innerHTML = '<span style="color:var(--muted2);font-size:12px">Done</span>'; }
+function rejectLeave(btn) { btn.closest('tr').cells[4].innerHTML = '<span class="pill pill-red">Rejected</span>'; btn.parentElement.innerHTML = '<span style="color:var(--muted2);font-size:12px">Done</span>'; }
+function resolveComplaint(btn) { btn.closest('tr').cells[3].innerHTML = '<span class="pill pill-green">Resolved</span>'; }
+function updateTaskStatus(sel) { /* update task visually */ }
+function filterComplaints(btn) { /* filter logic */ }
+function selectChat(name) { /* chat select */ }
+
+// ─── MODALS ───────────────────────────────────────────────
+function openModal(content) { document.getElementById('modalContent').innerHTML = content; document.getElementById('modal').classList.add('open'); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+
+function openComplaintModal() {
+  openModal(`<div class="modal-title">File a complaint</div>
+    <div class="form-group"><label class="form-label">Category</label><select class="form-input"><option>Facilities</option><option>Noise</option><option>Recklessness</option><option>Safety</option><option>Mess</option><option>Peer report (private)</option></select></div>
+    <div class="form-group"><label class="form-label">Title</label><input class="form-input" placeholder="Brief title of your complaint"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" rows="3" placeholder="Describe the issue in detail..."></textarea></div>
+    <div class="form-group"><label class="form-label">Upload photo / video (optional)</label><input class="form-input" type="file" accept="image/*,video/*"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px"><label class="switch"><input type="checkbox" checked><span class="switch-track"></span></label><span style="font-size:13px">Post anonymously</span></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="closeModal()">Submit complaint</button><button class="btn btn-secondary" onclick="closeModal()">Cancel</button></div>`);
+}
+
+function openBookingModal() {
+  openModal(`<div class="modal-title">New booking</div>
+    <div class="form-group"><label class="form-label">Facility</label><select class="form-input"><option>Study Room A</option><option>Study Room B</option><option>Meeting Room</option><option>Common Hall</option><option>Gym</option><option>Laundry</option></select></div>
+    <div class="form-group"><label class="form-label">Date</label><input class="form-input" type="date"></div>
+    <div class="form-group"><label class="form-label">Time slot</label><select class="form-input"><option>9:00–11:00 AM</option><option>11:00 AM–1:00 PM</option><option>2:00–4:00 PM</option><option>4:00–6:00 PM</option></select></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="closeModal()">Confirm booking</button><button class="btn btn-secondary" onclick="closeModal()">Cancel</button></div>`);
+}
+
+function openLFModal() {
+  openModal(`<div class="modal-title">Post a Lost / Found item</div>
+    <div style="display:flex;gap:0;background:var(--bg3);border-radius:99px;padding:4px;margin-bottom:14px">
+      <button style="flex:1;padding:7px;border-radius:99px;border:none;background:var(--bg2);font-weight:500;cursor:pointer;font-family:var(--font-b)">I lost something</button>
+      <button style="flex:1;padding:7px;border-radius:99px;border:none;background:none;color:var(--muted);cursor:pointer;font-family:var(--font-b)">I found something</button>
+    </div>
+    <div class="form-group"><label class="form-label">Item name</label><input class="form-input" placeholder="e.g. Blue Sony earphones"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-input" rows="2" placeholder="Color, size, distinguishing marks..."></textarea></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="form-group"><label class="form-label">Block</label><select class="form-input"><option>Block A</option><option>Block B</option><option>Block C</option><option>Common area</option></select></div>
+      <div class="form-group"><label class="form-label">Location</label><select class="form-input"><option>Common room</option><option>Mess</option><option>Laundry</option><option>Study room</option><option>Ground floor</option></select></div>
+    </div>
+    <div class="form-group"><label class="form-label">Photo (optional)</label><input class="form-input" type="file" accept="image/*"></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-primary" onclick="closeModal()">Post item</button><button class="btn btn-secondary" onclick="closeModal()">Cancel</button></div>`);
+}
+
+function openRatingModal() {
+  openModal(`<div class="modal-title">Rate today's mess food</div>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:16px">Wednesday — Paneer butter masala, Rice, Roti</div>
+    ${['Taste','Quantity','Hygiene','Service'].map(c=>`
+      <div class="form-group"><label class="form-label">${c}</label>
+      <div style="display:flex;gap:6px">${[1,2,3,4,5].map(n=>`<span style="font-size:24px;cursor:pointer;opacity:.4" onmouseover="highlightStars(this,${n})" onclick="selectStar(this,${n})">⭐</span>`).join('')}</div>
+      </div>`).join('')}
+    <div class="form-group"><label class="form-label">Comment (optional)</label><textarea class="form-input" rows="2" placeholder="Any feedback?"></textarea></div>
+    <button class="btn btn-primary" onclick="closeModal()">Submit rating</button>`);
+}
+
+function openNoticeModal() { /* admin broadcast modal */ }
+function highlightStars(el, n) { let s = el; for(let i=0;i<5;i++){s.style.opacity=i<n?'1':'.4';s=s.nextElementSibling||s;} let p=el.previousElementSibling; while(p){p.style.opacity='1';p=p.previousElementSibling;}}
+function selectStar(el, n) { highlightStars(el, n); }
+
+document.getElementById('modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+// ─── OTP INPUTS ───────────────────────────────────────────
+document.querySelectorAll('.otp-input').forEach((input, i, all) => {
+  input.addEventListener('input', () => { if (input.value && i < all.length - 1) all[i+1].focus(); });
+  input.addEventListener('keydown', e => { if (e.key === 'Backspace' && !input.value && i > 0) all[i-1].focus(); });
+});
+</script>
+</body>
+</html>
